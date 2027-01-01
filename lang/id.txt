@@ -976,6 +976,21 @@ Berkas tidak bisa disalin ke {0}
 Keyboard
 Papan ketik
 
+Volume up
+Naikkan volume
+
+Volume down
+Turunkan volume
+
+Recent apps
+Aplikasi terbaru
+
+No recent items
+Tidak ada item baru-baru ini
+
+Gestures
+Gestur
+
 Rotate
 Putar
 
@@ -984,6 +999,9 @@ Gambar per detik
 
 Connecting
 Menghubungkan
+
+Another page shows the screen now. Click here to have it back.
+Layar sekarang ada di halaman lain. Klik di sini untuk mengambilnya kembali.
 
 Disconnected, trying again
 Terputus, mencoba lagi

@@ -976,6 +976,21 @@ The file can't be copied to {0}
 Keyboard
 键盘
 
+Volume up
+调高音量
+
+Volume down
+调低音量
+
+Recent apps
+最近使用的应用
+
+No recent items
+近期没有任何内容
+
+Gestures
+手势
+
 Rotate
 旋转
 
@@ -984,6 +999,9 @@ Frames per second
 
 Connecting
 正在连接
+
+Another page shows the screen now. Click here to have it back.
+屏幕现在显示在另一个页面中。点击此处可将其取回。
 
 Disconnected, trying again
 连接已断开，正在重试

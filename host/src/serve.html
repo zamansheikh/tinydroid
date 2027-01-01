@@ -1,16 +1,58 @@
 <!DOCTYPE html>
 <html lang="[[en]]"><head><meta charset="utf-8"><title>Tinydroid</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:grid;place-content:center;justify-items:center;gap:12px;background:#0b2a6f;color:#fff;font:16px/1.5 system-ui,sans-serif}
-#p{background:#0a0f1c;border-radius:42px;padding:14px 14px 8px;box-shadow:0 0 0 2px #27375f,0 30px 60px -20px #040d26}
-canvas:focus-visible{outline:3px solid #7fb0ff;outline-offset:3px}button:focus-visible,select:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}canvas{display:block;height:min(calc(100dvh - 150px),calc((100vw - 56px) / var(--a,.5625)),960px);margin:0 auto;max-width:calc(100vw - 56px);object-fit:contain;border-radius:28px;touch-action:none;outline:0;background:#0b2a6f}
-canvas.lie{height:auto;width:min(calc(100vw - 48px),calc((100dvh - 150px) * var(--a)),1280px)}canvas:fullscreen{width:100vw;height:100vh;border-radius:0;background:#000}
-#k{display:grid;grid-template-columns:repeat(5,1fr)}#k button{min-height:46px;padding:6px 2px;border:0;border-radius:12px;background:none;color:#dbe7ff;font:inherit;cursor:pointer}#k button:hover,#k button:active{background:#182443}#s{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 12px;max-width:96vw;text-align:center}#s select{margin-left:0}@media (max-width:560px){body{gap:8px}#p{padding:8px 8px 4px;border-radius:28px}canvas{height:min(calc(100dvh - 138px),calc((100vw - 32px) / var(--a,.5625)),960px);max-width:calc(100vw - 32px);border-radius:20px}canvas.lie{width:min(calc(100vw - 32px),calc((100dvh - 138px) * var(--a)))}#k button{font-size:13px;min-height:44px}#s{font-size:14px}}@media (max-height:500px){body{gap:6px}#p{padding:6px}canvas{height:calc(100dvh - 118px)}#k button{min-height:40px}}
-#s select{padding:4px 8px;border:1px solid #3a5aa8;border-radius:8px;background:#12337d;color:#fff;font:inherit}#t{position:fixed;width:240px;padding:0;border:0;font-size:16px;opacity:0;pointer-events:none}#s{color:#cfe0fb}</style></head><body>
-<div id="p"><canvas id="c" tabindex="0"></canvas><input id="t" tabindex="-1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="[[Keyboard]]"><div id="k"><button type="button" data-k="4">[[Back]]</button><button type="button" data-k="3">[[Home]]</button><button type="button" id="kb">[[Keyboard]]</button><button type="button" id="r">[[Rotate]]</button><button type="button" id="w">[[Full screen]]</button></div></div>
+*{box-sizing:border-box}
+/* --v and --x: what the page needs beside the picture, from top to bottom and from left to right */
+body{--v:176px;--x:64px;margin:0;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:grid;place-content:center;justify-items:center;gap:14px;background:radial-gradient(110% 80% at 50% 38%,#1d4699,#0b2a6f 58%,#08205a) #0b2a6f;color:#fff;font:16px/1.5 system-ui,sans-serif}
+/* The phone. --a: width of the picture by its height, --s: its short side, from which everything else follows; --b: the black edge of the glass, --r: the corners of the picture.
+   The rim is the border, of metal with the lines of the antennas. The camera and the slit for the ear lie in the black edge, so nothing covers the picture. (No transform or filter here: #t is placed in the window) */
+#p{--h:.125;--s:max(90px,min((100dvh - var(--v)) / (1 / var(--a,.5625) + var(--h)),100vw - var(--x),960px * var(--a,.5625)));--b:max(9px,calc(var(--s) * .034));--r:calc(var(--s) * .085);--d:180deg;position:relative;padding:var(--b);border:3px solid transparent;border-radius:calc(var(--r) + var(--b) + 3px);background:linear-gradient(#050609,#050609) padding-box,linear-gradient(var(--d),#d5d9e0,#9aa0ac 5%,#8b919d 10%,#4d525d 10% 10.7%,#a9afba 10.7%,#7b818d 38%,#8f95a1 62%,#a1a7b2 89.3%,#4d525d 89.3% 90%,#8b919d 90%,#6a707c 96%,#aab0bb) border-box;box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #2c313c,0 0 0 1px #0d1017,0 14px 26px -8px #020a1f99,0 44px 76px -22px #020a1fd9}
+#p.lie{--s:max(90px,min(100dvh - var(--v),(100vw - var(--x)) / (var(--a) + var(--h)),1280px / var(--a)));--d:90deg;display:flex}
+#p.swipe{--h:.06}#p.lie.swipe{--s:max(90px,min((100dvh - var(--v)) / (1 + var(--h)),(100vw - var(--x)) / var(--a),1280px / var(--a)));display:block}
+#p::before,#p::after{content:"";position:absolute}
+#p::before{left:42%;width:16%;top:calc(var(--b) / 2 - 1.5px);height:3px;border-radius:2px;background:#171a22;box-shadow:inset 0 1px 1px #000,0 0 0 .5px #2a2f3a}
+#p::after{left:64%;top:calc(var(--b) * .18);width:calc(var(--b) * .64);height:calc(var(--b) * .64);border-radius:50%;background:radial-gradient(circle at 38% 34%,#86a8e6 0 9%,#243a70 24%,#0a1128 52%,#05070d 64%,#1d212b 68%)}
+#p.lie::before{top:42%;height:16%;left:calc(var(--b) / 2 - 1.5px);width:3px}
+#p.lie::after{top:auto;bottom:64%;left:calc(var(--b) * .18)}
+canvas{display:block;width:var(--s);height:calc(var(--s) / var(--a,.5625));object-fit:contain;border-radius:var(--r) var(--r) 0 0;transform-origin:50% 100%;touch-action:none;outline:0;background:#0b2a6f}
+.lie canvas{width:calc(var(--s) * var(--a));height:var(--s);border-radius:var(--r) 0 0 var(--r)}.lie.swipe canvas{border-radius:var(--r) var(--r) 0 0}
+/* The bar of Android: Back, Home and the last apps at equal distances, or the line for fingers that swipe. It takes the colour that the app has beside it */
+#n{position:relative;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);height:calc(var(--s) * var(--h));padding:0 9%;background:#000;color:#fff;border-radius:0 0 var(--r) var(--r);transition:background .15s,color .15s;touch-action:none}
+#n button{display:grid;place-items:center;min-width:0;padding:0;border:0;background:none;color:inherit;cursor:pointer}#n svg{height:min(44px,calc(var(--s) * .105));aspect-ratio:1;padding:calc(var(--s) * .024);border-radius:50%;fill:currentColor;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;transition:background .15s}#n button:hover svg{background:#8884}#n button:active svg{background:#888a}#n button:focus-visible{outline-offset:-4px;border-radius:12px}
+.lie:not(.swipe) #n{grid-template:repeat(3,1fr)/1fr;width:calc(var(--s) * var(--h));height:var(--s);padding:9% 0;padding:calc(var(--s) * .09) 0;border-radius:0 var(--r) var(--r) 0}.lie:not(.swipe) #n button:nth-child(1){order:3}.lie:not(.swipe) #n button:nth-child(2){order:2}
+#n i{display:none;place-self:center;grid-column:1/-1;width:38%;height:max(3px,calc(var(--s) * .011));border-radius:9px;background:currentColor;pointer-events:none}.swipe #n{cursor:grab}.swipe #n button{display:none}.swipe #n i{display:block}.lie.swipe #n i{width:22%}
+/* the arrow that comes out of the edge when somebody swipes back */
+#y{position:absolute;z-index:1;width:40px;height:40px;margin-top:-20px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;opacity:0;pointer-events:none}#y svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#y.far{background:#1f57c3}
+/* The last apps, above the picture. The bar stays and works */
+#p:has(#q:not([hidden])) #n{background:none!important;color:#fff!important}
+#q{position:absolute;z-index:2;inset:calc(var(--b) - 1px);display:flex;flex-direction:column;border-radius:calc(var(--r) + 1px);overflow:hidden;background:#0c1a3ccc;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}#q[hidden]{display:none}
+#l{flex:1;min-height:0;display:flex;flex-direction:row-reverse;align-items:center;gap:calc(var(--s) * .05);padding:0 calc(var(--s) * .17);overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x}.lie #l{padding:0 calc(var(--s) * .3)}
+#l>div{position:relative;flex:none;height:72%;aspect-ratio:var(--a,.5625);scroll-snap-align:center;touch-action:pan-x;transition:transform .18s,opacity .18s}#l>div.on{transition:none}
+#l span{position:absolute;left:0;right:36px;bottom:100%;padding:0 4px 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px;font-weight:600}
+#l .go{width:100%;height:100%;padding:0;border:0;border-radius:calc(var(--r) * .8);overflow:hidden;background:#22345f center/cover;cursor:pointer;box-shadow:0 12px 30px -8px #000a}
+#l .no{position:absolute;right:0;bottom:calc(100% + 4px);width:30px;height:30px;padding:0;border:0;border-radius:50%;background:#ffffff24;color:#fff;font:20px/30px system-ui,sans-serif;cursor:pointer}#l .no:hover{background:#ffffff47}
+#l p{margin:auto;color:#cfe0fb}#z{align-self:center;margin:0 0 calc(var(--s) * (var(--h) + .05));padding:8px 20px;border:0;border-radius:20px;background:#ffffff24;color:#fff;font:600 14px/1.4 system-ui,sans-serif;cursor:pointer}#z:hover{background:#ffffff47}#z[hidden]{display:none}.lie:not(.swipe) #z{margin-bottom:calc(var(--s) * .03)}.lie.swipe #z{margin-bottom:calc(var(--s) * (var(--h) + .01))}
+canvas:fullscreen{width:100vw;height:100vh;border-radius:0;background:#000}
+/* The keys at its side: power, which is only drawn, and volume. Turned to the left, the phone has them at the top */
+.e{position:absolute;right:-6px;top:var(--y);width:3px;height:var(--l);padding:0;border:0;border-radius:0 2px 2px 0;background:linear-gradient(#d5d9e0,#8b919d 12% 86%,#5d636f)}
+.lie .e{right:auto;top:-6px;left:var(--y);width:var(--l);height:3px;border-radius:2px 2px 0 0;background:linear-gradient(90deg,#d5d9e0,#8b919d 12% 86%,#5d636f)}
+button.e{cursor:pointer}button.e::after{content:"";position:absolute;inset:0 -14px 0 -3px}.lie button.e::after{inset:-14px 0 -3px}button.e:hover{background:#eef1f6}button.e:active{background:#7fb0ff}
+#k{position:relative;display:grid;grid-template-columns:repeat(4,1fr);width:min(400px,100vw - 20px);padding:4px;border:1px solid #ffffff1c;border-radius:20px;background:#ffffff12}
+#k button{display:grid;justify-items:center;align-content:center;gap:2px;min-width:0;min-height:48px;padding:4px 2px;border:0;border-radius:15px;background:none;color:#e6eeff;font:500 12px/1.3 system-ui,sans-serif;cursor:pointer}#k button:hover{background:#ffffff1a}#k button:active,#k [aria-pressed=true]{background:#ffffff33}
+#k svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#s{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 12px;max-width:96vw;text-align:center;color:#cfe0fb;font-size:14px}
+#s select{-webkit-appearance:none;appearance:none;padding:5px 34px 5px 14px;border:1px solid #3a5aa8;border-radius:10px;cursor:pointer;background:#12337d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23cfe0fb' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") right 12px center/12px no-repeat;color:#fff;font:inherit}#s select:hover{border-color:#6d8fe0}#t{position:fixed;width:240px;padding:0;border:0;font-size:16px;opacity:0;pointer-events:none}
+canvas:focus-visible{outline:2px solid #7fb0ff;outline-offset:1px}button:focus-visible,select:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
+@media (max-width:560px){body{--v:166px;--x:48px;gap:10px}}
+@media (max-height:500px){body{--v:122px;gap:7px}#k button{min-height:32px}#k svg{display:none}}
+</style></head><body>
+<div id="p"><canvas id="c" width="720" height="1280" tabindex="0"></canvas><input id="t" tabindex="-1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="[[Keyboard]]"><div id="n"><button type="button" data-k="4" aria-label="[[Back]]" title="[[Back]]"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 5v14L5.5 12z"/></svg></button><button type="button" data-k="3" aria-label="[[Home]]" title="[[Home]]"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.6"/></svg></button><button type="button" id="o" aria-label="[[Recent apps]]" title="[[Recent apps]]"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg></button><i></i></div><div id="y"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></div><div id="q" role="dialog" aria-label="[[Recent apps]]" hidden><div id="l"></div><button type="button" id="z">[[Clear all]]</button></div><b class="e" style="--y:23%;--l:8%"></b><button type="button" class="e" style="--y:35%;--l:7.5%" data-k="24" aria-label="[[Volume up]]" title="[[Volume up]]"></button><button type="button" class="e" style="--y:42.5%;--l:7.5%" data-k="25" aria-label="[[Volume down]]" title="[[Volume down]]"></button></div>
+<div id="k"><button type="button" id="kb"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h.01M10.3 10h.01M13.7 10h.01M17 10h.01M8.5 14h7"/></svg>[[Keyboard]]</button><button type="button" id="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15"/></svg>[[Rotate]]</button><button type="button" id="w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></svg>[[Full screen]]</button><button type="button" id="j" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 20h7M12 15.500V4.500M8 8.500l4-4 4 4"/></svg>[[Gestures]]</button></div>
 <div id="s"><span id="m">[[Connecting]]</span><select id="f" aria-label="[[Frames per second]]"><option value="0">[[Dynamic FPS]]</option><option value="30">30 FPS</option><option value="60">60 FPS</option><option value="90">90 FPS</option><option value="120">120 FPS</option></select></div>
 <script>
 const $ = i => document.getElementById(i), c = $('c'), g = c.getContext('2d', { alpha: false });
+// until the first picture is there, the screen is as blue as the page, and not black
+g.fillStyle = '#0b2a6f'; g.fillRect(0, 0, c.width, c.height);
 let ws, img, px, down = false, last = '', typing = false, half = false;
 const say = m => ws.readyState === 1 && ws.send(m);
 let ac, heard = 0;
@@ -22,19 +64,24 @@ const hear = d => {   // 48 kHz, left and right in turn; pieces follow each othe
   if (heard < t + .01) heard = t + .06; else if (heard > t + .4) return;
   const s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(heard); heard += n / 48000;
 };
+// another page has the screen now: this one waits until somebody wants it here
+let taken = false;
+const back = () => { if (taken) { taken = false; open(); } };
+addEventListener('pointerdown', back, true);
 function open() {
   ws = new WebSocket('ws://' + location.host + '/ws'); ws.binaryType = 'arraybuffer'; ws.onopen = () => { if (ac) say('sound'); resetPad(); resumePad(); };
-  ws.onclose = () => { resetPad(); $('m').textContent = `[[Disconnected, trying again]]`; setTimeout(open, 400); };
+  ws.onclose = () => { resetPad(); if (taken) { $('m').textContent = `[[Another page shows the screen now. Click here to have it back.]]`; return; } $('m').textContent = `[[Disconnected, trying again]]`; setTimeout(open, 400); };
   ws.addEventListener('message', e => { if (typeof e.data === 'string' && e.data.startsWith('url http') && confirm(`[[An app wants to open this page in the browser:]]\n\n` + e.data.slice(4, 304))) window.open(e.data.slice(4), '_blank', 'noopener'); });
   ws.onmessage = e => {
-    if (typeof e.data === 'string') { const [k, ...r] = e.data.split(' '), v = r.join(' '); if (k === 'mem') $('m').textContent = v; else if (k === 'fps') $('f').value = v; else if (k === 'language') location.reload(); else if (k === 'more') more && more(); else if (k === 'typing') { typing = v === '1'; half = false; $('t').value = last = ''; $('t').blur(); (typing ? $('t') : c).focus(); } else if (k === 'caret') place(v.split(' ').map(Number)); else if (k === 'keyboard' && v === '1') { $('t').value = last = ''; $('t').focus(); } else if (k === 'keyboard' && !typing) c.focus(); return; }
+    if (typeof e.data === 'string') { const [k, ...r] = e.data.split(' '), v = r.join(' '); if (k === 'mem') $('m').textContent = v; else if (k === 'taken') taken = true; else if (k === 'app') front(...v.split('\t')); else if (k === 'gone') { apps = apps.filter(a => a.path !== v); keep(); if (!$('q').hidden) list(); } else if (k === 'fps') $('f').value = v; else if (k === 'language') location.reload(); else if (k === 'more') more && more(); else if (k === 'typing') { typing = v === '1'; half = false; $('t').value = last = ''; $('t').blur(); (typing ? $('t') : c).focus(); } else if (k === 'caret') place(v.split(' ').map(Number)); else if (k === 'keyboard' && v === '1') { $('t').value = last = ''; $('t').focus(); } else if (k === 'keyboard' && !typing) c.focus(); return; }
     // u16 screen w, h, then x, y, w, h of the changed part; rows of runs (count, colour)
     if (!new Uint16Array(e.data, 0, 1)[0]) return hear(new Int16Array(e.data, 4));
     const h = new Uint16Array(e.data, 0, 6), d = new Uint32Array(e.data, 12), [W, H, x, y, w, n] = h;
-    if (c.width !== W || c.height !== H || !img) { c.width = W; c.height = H; c.style.aspectRatio = W + '/' + H; c.style.setProperty('--a', W / H); c.classList.toggle('lie', W > H); img = g.createImageData(W, H); px = new Uint32Array(img.data.buffer); }
+    if (c.width !== W || c.height !== H || !img) { c.width = W; c.height = H; $('p').style.setProperty('--a', W / H); $('p').classList.toggle('lie', W > H); img = g.createImageData(W, H); px = new Uint32Array(img.data.buffer); }
     let i = 0;
     for (let r = y; r < y + n; r++) for (let q = r * W + x, z = q + w; q < z;) { const k = d[i++]; if (k & 0x80000000) { const m = k & 0xffff; px.set(d.subarray(i, i + m), q); i += m; q += m; } else { px.fill(d[i++], q, q + k); q += k; } }
     g.putImageData(img, 0, 0, x, y, w, n);
+    if (beside() ? x + w >= W - 2 : y + n >= H - 2) tint();
     say('ok');
   };
 }
@@ -55,17 +102,85 @@ const at = e => { const r = c.getBoundingClientRect(), k = Math.min(r.width / c.
 let tapped = [0, 0];
 const place = ([l, t, r, b]) => { if (b - t > c.height / 7) [l, t, b] = [tapped[0], tapped[1] - 20, tapped[1] + 20]; const q = c.getBoundingClientRect(), k = Math.min(q.width / c.width, q.height / c.height), s = $('t').style; s.left = q.left + (q.width - k * c.width) / 2 + l * k + 'px'; s.top = q.top + (q.height - k * c.height) / 2 + t * k + 'px'; s.height = Math.max(8, (b - t) * k) + 'px'; };
 c.onmousedown = e => { if (typing) e.preventDefault(); };
-c.onpointerdown = e => { if (e.button) return; if (half) { $('t').blur(); $('t').focus(); } listen(); down = true; tapped = at(e).split(' ').map(Number); c.setPointerCapture(e.pointerId); say('t 0 ' + at(e)); };
-c.onpointermove = e => down && say('t 2 ' + at(e));
-c.onpointerup = e => { if (down) { down = false; say('t 1 ' + at(e)); } };
-c.onpointercancel = e => { if (down) { down = false; say('t 3 ' + at(e)); } };
+c.onpointerdown = e => { if (e.button) return; if (edge(e)) return; if (half) { $('t').blur(); $('t').focus(); } listen(); down = true; tapped = at(e).split(' ').map(Number); c.setPointerCapture(e.pointerId); say('t 0 ' + at(e)); };
+c.onpointermove = e => { if (!pulled(e) && down) say('t 2 ' + at(e)); };
+c.onpointerup = e => { if (let_go(e)) return; if (down) { down = false; say('t 1 ' + at(e)); } };
+c.onpointercancel = e => { if (side) { side = null; arrow(0); } if (down) { down = false; say('t 3 ' + at(e)); } };
 c.oncontextmenu = e => { e.preventDefault(); key(4); };
 // Chrome counts a wheel in pixels, Firefox in lines: one notch is 100 there and 3 here, so lines and pages are made pixels first
 c.addEventListener('wheel', e => { e.preventDefault(); const k = [1, 33, 400][e.deltaMode] || 1, far = d => -Math.max(-120, Math.min(120, d * k)) * 1.4; say(`w ${at(e)} ${far(e.deltaX)} ${far(e.deltaY)} ${+((Math.abs(e.deltaY) + Math.abs(e.deltaX)) * k >= 50)}`); }, { passive: false });
 /* gamepad */
 const { start: resumePad, reset: resetPad } = gamepad(c, (a, k) => say(`k ${a} ${k} 0`));
 const key = (k, m) => { say(`k 0 ${k} ${m || 0}`); say(`k 1 ${k} ${m || 0}`); };
-for (const b of document.querySelectorAll('[data-k]')) b.onclick = () => key(+b.dataset.k);
+for (const b of document.querySelectorAll('[data-k]')) b.onclick = () => { const k = +b.dataset.k, open = !$('q').hidden; if (open && k < 5) shut(); if (!open || k !== 4) key(k); };
+// The bar of a phone: three buttons, or swipes
+const p = $('p'), swipes = () => p.classList.contains('swipe'), beside = () => p.classList.contains('lie') && !swipes();
+// it has the colour of the app beside it, if that is one, as an app on a phone chooses it; else it is black
+const tint = () => {
+  const W = c.width, H = c.height, s = [beside() ? .15 : .05, .3, .5, .7, .95].map(k => beside() ? px[(k * H | 0) * W + W - 2] : px[(H - 2) * W + (k * W | 0)]), v = s.every(x => x === s[0]) ? s[0] : 0xff000000, n = $('n').style;
+  n.background = `rgb(${v & 255},${v >> 8 & 255},${v >> 16 & 255})`; n.color = (v & 255) * .3 + (v >> 8 & 255) * .59 + (v >> 16 & 255) * .11 > 150 ? '#3c4043' : '#fff';
+};
+const mode = on => { p.classList.toggle('swipe', on); $('j').setAttribute('aria-pressed', on); if (px) tint(); };
+const kept = (s, k, v) => { try { return v === undefined ? s.getItem(k) : s.setItem(k, v); } catch { return null; } };
+mode(kept(localStorage, 'nav') === 'swipe');
+$('j').onclick = () => { mode(!swipes()); kept(localStorage, 'nav', swipes() ? 'swipe' : 'buttons'); c.focus(); };
+// The last apps, the newest first, each with its last picture. They are known for as long as this tab is open
+let apps = [], now = '';
+try { apps = JSON.parse(kept(sessionStorage, 'apps')) || []; } catch { }
+const keep = () => kept(sessionStorage, 'apps', JSON.stringify(apps));
+const picture = () => { const a = apps.find(a => a.path === now); if (!a || !img) return; const q = document.createElement('canvas'), k = Math.min(1, 900 / Math.max(c.width, c.height)); q.width = c.width * k; q.height = c.height * k; q.getContext('2d').drawImage(c, 0, 0, q.width, q.height); a.pic = q.toDataURL('image/jpeg', .8); };
+// the next app is there, and what the page still shows is the last picture of the one before
+const front = (path, name) => { if (path !== now) picture(); now = path; if (path) apps = [{ ...apps.find(a => a.path === path), path, name }, ...apps.filter(a => a.path !== path)].slice(0, 12); keep(); shut(); };
+const shut = () => { if ($('q').hidden) return; $('q').hidden = true; c.focus(); };
+const pick = a => { if (a.path === now) shut(); else say('open ' + a.path); };
+const drop = a => { apps = apps.filter(x => x !== a); keep(); if (a.path === now) { shut(); key(3); } else list(); };
+const list = () => {
+  $('l').replaceChildren(...apps.map(a => {
+    const d = document.createElement('div'), s = document.createElement('span'), b = document.createElement('button'), x = document.createElement('button');
+    s.textContent = a.name; b.className = 'go'; b.type = x.type = 'button'; b.setAttribute('aria-label', a.name); if (a.pic) b.style.backgroundImage = `url(${a.pic})`; x.className = 'no'; x.textContent = '\u00d7'; x.setAttribute('aria-label', `[[Close]]`);
+    // upwards it goes, sideways the row moves
+    let f = null, moved = false;
+    b.onpointerdown = e => { f = [e.clientX, e.clientY, $('l').scrollLeft]; moved = false; d.classList.add('on'); b.setPointerCapture(e.pointerId); };
+    b.onpointermove = e => { if (!f) return; const h = e.clientX - f[0], u = f[1] - e.clientY; if (Math.hypot(h, u) > 6) moved = true; if (moved && u > Math.abs(h)) { d.style.transform = `translateY(${-u}px)`; d.style.opacity = Math.max(.2, 1 - u / 300); } else if (moved && e.pointerType === 'mouse') $('l').scrollLeft = f[2] - h; };
+    b.onpointerup = b.onpointercancel = e => { const u = f ? f[1] - e.clientY : 0, h = f ? Math.abs(e.clientX - f[0]) : 0; f = null; d.classList.remove('on'); if (e.type === 'pointerup' && u > 80 && u > h) drop(a); else d.style.transform = d.style.opacity = ''; };
+    b.onclick = () => moved || pick(a); x.onclick = () => drop(a); d.append(s, b, x); return d;
+  }));
+  if (!apps.length) { const e = document.createElement('p'); e.textContent = `[[No recent items]]`; $('l').append(e); }
+  $('z').hidden = !apps.length;
+};
+const recent = () => { if (!$('q').hidden) return shut(); picture(); list(); $('q').hidden = false; $('l').scrollLeft = 0; ($('l').querySelector('.go') || $('o')).focus({ preventScroll: true }); };
+$('o').onclick = recent;
+$('z').onclick = () => { apps = []; keep(); shut(); if (now) key(3); };
+$('l').onclick = e => { if (e.target === $('l')) shut(); };
+$('q').onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); shut(); } };
+// Swipes. From the left and the right edge: back. Whoever only taps there, or goes another way, means the app, which hears of it then
+let side = null;
+const arrow = (d, e) => { const y = $('y'), b = p.getBoundingClientRect(), q = c.getBoundingClientRect(); y.style.opacity = Math.min(1, d / 30); y.classList.toggle('far', d > 40); if (e) { y.style.top = e.clientY - b.top - 3 + 'px'; y.style.left = side.way > 0 ? q.left - b.left - 40 + Math.min(d, 60) * .8 + 'px' : q.right - b.left - Math.min(d, 60) * .8 + 'px'; } };
+const edge = e => {
+  if (!swipes()) return false;
+  const [x] = at(e).split(' '), z = Math.min(c.width, c.height) * .055, way = x < z ? 1 : x > c.width - z ? -1 : 0;
+  if (!way) return false;
+  listen(); c.setPointerCapture(e.pointerId); side = { way, x: e.clientX, y: e.clientY, at: at(e), on: false, t: setTimeout(app, 300) }; return true;
+};
+const app = () => { if (!side) return; clearTimeout(side.t); down = true; tapped = side.at.split(' ').map(Number); say('t 0 ' + side.at); side = null; };
+const pulled = e => {
+  if (!side) return false;
+  const d = (e.clientX - side.x) * side.way, v = Math.abs(e.clientY - side.y);
+  if (!side.on && (v > 10 && v > d || d < -6)) { app(); return false; }
+  if (d > 8) { side.on = true; clearTimeout(side.t); } if (side.on) arrow(Math.max(0, d), e); return true;
+};
+const let_go = e => { if (!side) return false; const d = (e.clientX - side.x) * side.way; if (!side.on) { app(); return false; } side = null; arrow(0); if (d > 40) key(4); return true; };
+// Up from the line: home. Up and waiting there: the last apps. Along the line: the app before this one
+let up = null;
+const sink = () => { c.style.transition = 'transform .18s'; c.style.transform = ''; };
+$('n').onpointerdown = e => { if (e.button || !swipes()) return; $('n').setPointerCapture(e.pointerId); c.style.transition = 'none'; up = { x: e.clientX, y: e.clientY }; };
+$('n').onpointermove = e => {
+  if (!up) return;
+  const u = Math.max(0, up.y - e.clientY), o = up; c.style.transform = `translateY(${-u * .3}px) scale(${Math.max(.6, 1 - u / c.clientHeight * .7)})`;
+  clearTimeout(up.t); if (u > 50) up.t = setTimeout(() => { if (up === o) { up = null; sink(); if ($('q').hidden) recent(); } }, 260);
+};
+$('n').onpointerup = e => { if (!up) return; const u = up.y - e.clientY, h = e.clientX - up.x; clearTimeout(up.t); up = null; sink(); if (u > 40 && u > Math.abs(h)) { shut(); key(3); } else if (Math.abs(h) > 60) { const a = apps.find(a => a.path !== now); if (a) pick(a); } };
+$('n').onpointercancel = () => { if (up) { clearTimeout(up.t); up = null; sink(); } };
 const K = { Backspace: 67, Enter: 66, Tab: 61, Escape: 4, ArrowUp: 19, ArrowDown: 20, ArrowLeft: 21, ArrowRight: 22, Delete: 112, Home: 122, End: 123, PageUp: 92, PageDown: 93 };
 // without a text to write, letters are the keys of a keyboard as well, as games want them: by what stands on the key, as in a window, and by its place where that is no letter of ours
 const G = { Space: 62, ShiftLeft: 59, ShiftRight: 60, ControlLeft: 113 };
