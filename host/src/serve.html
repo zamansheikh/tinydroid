@@ -22,7 +22,7 @@ canvas{display:block;width:var(--s);height:calc(var(--s) / var(--a,.5625));objec
 .lie:not(.swipe) #n{grid-template:repeat(3,1fr)/1fr;width:calc(var(--s) * var(--h));height:var(--s);padding:9% 0;padding:calc(var(--s) * .09) 0;border-radius:0 var(--r) var(--r) 0}.lie:not(.swipe) #n button:nth-child(1){order:3}.lie:not(.swipe) #n button:nth-child(2){order:2}
 #n i{display:none;place-self:center;grid-column:1/-1;width:38%;height:max(3px,calc(var(--s) * .011));border-radius:9px;background:currentColor;pointer-events:none}.swipe #n{cursor:grab}.swipe #n button{display:none}.swipe #n i{display:block}.lie.swipe #n i{width:22%}
 /* the arrow that comes out of the edge when somebody swipes back */
-#y{position:absolute;z-index:1;width:40px;height:40px;margin-top:-20px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;opacity:0;pointer-events:none}#y svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#y.far{background:#1f57c3}
+#y{position:absolute;z-index:1;top:0;left:0;width:40px;height:40px;margin-top:-20px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;opacity:0;pointer-events:none}#y svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#y.far{background:#1f57c3}
 /* The last apps, above the picture. The bar stays and works */
 #p:has(#q:not([hidden])) #n{background:none!important;color:#fff!important}
 #q{position:absolute;z-index:2;inset:calc(var(--b) - 1px);display:flex;flex-direction:column;border-radius:calc(var(--r) + 1px);overflow:hidden;background:#0c1a3ccc;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}#q[hidden]{display:none}
@@ -155,7 +155,7 @@ $('l').onclick = e => { if (e.target === $('l')) shut(); };
 $('q').onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); shut(); } };
 // Swipes. From the left and the right edge: back. Whoever only taps there, or goes another way, means the app, which hears of it then
 let side = null;
-const arrow = (d, e) => { const y = $('y'), b = p.getBoundingClientRect(), q = c.getBoundingClientRect(); y.style.opacity = Math.min(1, d / 30); y.classList.toggle('far', d > 40); if (e) { y.style.top = e.clientY - b.top - 3 + 'px'; y.style.left = side.way > 0 ? q.left - b.left - 40 + Math.min(d, 60) * .8 + 'px' : q.right - b.left - Math.min(d, 60) * .8 + 'px'; } };
+const arrow = (d, e) => { const y = $('y'), b = p.getBoundingClientRect(), q = c.getBoundingClientRect(); y.style.opacity = Math.min(1, d / 30); y.classList.toggle('far', d > 40); if (e) { y.style.top = e.clientY - b.top - 3 + 'px'; y.style.left = side.way > 0 ? q.left - b.left - 40 + Math.min(d, 60) * .8 + 'px' : q.right - b.left - Math.min(d, 60) * .8 + 'px'; } else y.style.top = y.style.left = ''; };
 const edge = e => {
   if (!swipes()) return false;
   const [x] = at(e).split(' '), z = Math.min(c.width, c.height) * .055, way = x < z ? 1 : x > c.width - z ? -1 : 0;
