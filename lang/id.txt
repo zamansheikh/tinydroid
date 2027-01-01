@@ -975,6 +975,9 @@ Aplikasi terbaru
 No recent items
 Tidak ada item baru-baru ini
 
+Gestures
+Gestur
+
 Keyboard
 Papan ketik
 

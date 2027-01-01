@@ -975,6 +975,9 @@ Recent apps
 No recent items
 近期没有任何内容
 
+Gestures
+手势
+
 Keyboard
 键盘
 
